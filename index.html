@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07131c" />
+  <meta name="description" content="BN RSD — Fast HPLC Relative Standard Deviation (%RSD) calculator for analytical chemistry & QC labs. Works offline." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BN RSD" />
+  <title>BN RSD — HPLC %RSD Calculator</title>
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="app-shell">
+      <!-- TOP BAR -->
+      <header class="top-bar">
+        <div class="brand-group">
+          <div class="brand-ring" aria-hidden="true">
+            <img src="./logo.png" alt="BN RSD" class="brand-logo" />
+          </div>
+          <div>
+            <h1 class="screen-title">RSD Calculator</h1>
+            <span class="live-pill">• LIVE CALC</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="btn-install-pwa" class="install-btn hidden" title="Install App">
+            Install
+          </button>
+          <button type="button" id="btn-share-rsd" class="icon-btn" title="Share / Copy Report" aria-label="Share RSD Report">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="screen-scroll">
+        <!-- Peak Area Replicates -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 17 9 11 13 15 21 7" />
+              </svg>
+              <h2 class="card-title">Peak Area Replicates</h2>
+            </div>
+            <div class="stepper">
+              <button type="button" id="rsd-count-minus" class="stepper-btn" aria-label="Decrease injections">−</button>
+              <span id="rsd-count-val" class="stepper-val mono">3</span>
+              <button type="button" id="rsd-count-plus" class="stepper-btn" aria-label="Increase injections">+</button>
+            </div>
+          </div>
+
+          <div id="rsd-rows-list" class="rsd-rows-list"></div>
+
+          <div class="rsd-actions">
+            <button type="button" id="btn-add-injection" class="action-link cyan-text">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+              </svg>
+              <span>Add Injection</span>
+            </button>
+            <div class="rsd-actions-right">
+              <button type="button" id="btn-paste-column" class="action-link muted-text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                  <rect x="8" y="2" width="8" height="4" rx="1"/>
+                </svg>
+                <span>Paste Column</span>
+              </button>
+              <button type="button" id="btn-clear-rsd" class="action-link muted-text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+                </svg>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistical Evaluation -->
+        <div class="card eval-card" id="rsd-eval-card">
+          <div class="card-header wrap-header">
+            <div class="card-title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              <h2 class="card-title">Statistical Evaluation</h2>
+            </div>
+            <span id="rsd-status-badge" class="status-badge neutral">• INSUFFICIENT DATA</span>
+          </div>
+
+          <div class="rsd-hero">
+            <div class="rsd-hero-top">
+              <span class="rsd-hero-label">RSD</span>
+              <button type="button" id="btn-edit-limit" class="limit-chip mono" title="Tap to change RSD acceptance limit">
+                Limit ≤ <span id="rsd-limit-display">2</span>% ✎
+              </button>
+            </div>
+            <div id="rsd-big-value" class="rsd-big-value mono">— % RSD</div>
+            <div id="rsd-sd-sub" class="rsd-sd-sub mono">SD: —</div>
+          </div>
+
+          <div class="eval-stats-grid">
+            <div class="stat-box stat-box-tall">
+              <div class="stat-top">
+                <span class="stat-label">MEAN AREA (X̄)</span>
+                <span class="stat-symbol cyan-text">Σ</span>
+              </div>
+              <div id="rsd-mean-val" class="stat-value mono">—</div>
+              <div class="stat-foot">
+                <div>Average Peak Area</div>
+                <div id="rsd-n-sub" class="mono">n = 0 injections</div>
+              </div>
+            </div>
+            <div class="stat-box-col">
+              <div class="stat-box">
+                <div class="stat-top">
+                  <span class="stat-label">MIN AREA</span>
+                  <span id="rsd-min-idx" class="stat-idx mono cyan-text">—</span>
+                </div>
+                <div id="rsd-min-val" class="stat-value-sm mono">—</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-top">
+                  <span class="stat-label">MAX AREA</span>
+                  <span id="rsd-max-idx" class="stat-idx mono cyan-text">—</span>
+                </div>
+                <div id="rsd-max-val" class="stat-value-sm mono">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOOTER SIGNATURE -->
+        <footer class="app-footer">
+          <span>created by M Nabil</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: PASTE AREA COLUMN -->
+  <div id="modal-paste" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-paste-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-paste-title">Paste Area Column</h3>
+        <button type="button" class="modal-close" id="btn-close-paste" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-desc">Paste chromatography areas from ChemStation, Empower, Chromeleon, or Excel:</p>
+      <textarea id="paste-textarea" class="textarea mono" rows="6" placeholder="1485200&#10;1489100&#10;1483400&#10;1486500"></textarea>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-paste" class="btn-secondary">Cancel</button>
+        <button type="button" id="btn-apply-paste" class="btn-primary">Apply Injections</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT RSD LIMIT -->
+  <div id="modal-limit" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-limit-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-limit-title">RSD Acceptance Limit (%)</h3>
+        <button type="button" class="modal-close" id="btn-close-limit" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-desc">Set the maximum allowed % RSD threshold for Pass / Out of Limit evaluation:</p>
+      <div class="preset-chips">
+        <button type="button" class="preset-chip mono" data-limit="1">1.0%</button>
+        <button type="button" class="preset-chip mono" data-limit="1.5">1.5%</button>
+        <button type="button" class="preset-chip mono" data-limit="2">2.0%</button>
+        <button type="button" class="preset-chip mono" data-limit="5">5.0%</button>
+      </div>
+      <input type="text" inputmode="decimal" id="limit-input" class="input mono" placeholder="e.g., 2.0" />
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-limit" class="btn-secondary">Cancel</button>
+        <button type="button" id="btn-apply-limit" class="btn-primary">Save Limit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
