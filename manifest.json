@@ -1,0 +1,25 @@
+{
+  "name": "BN RSD — HPLC %RSD Calculator",
+  "short_name": "BN RSD",
+  "description": "Fast offline HPLC Relative Standard Deviation (%RSD) calculator for QC labs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07131c",
+  "theme_color": "#07131c",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
